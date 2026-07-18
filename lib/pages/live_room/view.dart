@@ -33,6 +33,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
+import 'package:PiliPlus/plugin/pl_player/utils/fullscreen_page_layout.dart';
 import 'package:PiliPlus/plugin/pl_player/view/view.dart';
 import 'package:PiliPlus/services/service_locator.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
@@ -40,7 +41,6 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
-import 'package:PiliPlus/utils/max_screen_size.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -107,10 +107,6 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     final size = MediaQuery.sizeOf(context);
     maxWidth = size.width;
     maxHeight = size.height;
-    isWindowMode = MaxScreenSize.isWindowMode(
-      width: maxWidth * plPlayerController.uiScale,
-      height: maxHeight * plPlayerController.uiScale,
-    );
     isPortrait = size.isPortrait;
     plPlayerController.screenRatio = maxHeight / maxWidth;
   }
@@ -209,9 +205,16 @@ class _LiveRoomPageState extends State<LiveRoomPage>
 
   late double maxWidth;
   late double maxHeight;
-  bool isWindowMode = false;
   late EdgeInsets padding;
   late bool isPortrait;
+
+  FullscreenPageLayoutPolicy fullscreenPageLayout(bool isFullScreen) {
+    return FullscreenPageLayoutPolicy.resolve(
+      isFullScreen: isFullScreen,
+      removeSafeArea: plPlayerController.removeSafeArea,
+      viewPaddingTop: padding.top,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +421,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
             primary: !plPlayerController.removeSafeArea,
             resizeToAvoidBottomInset: false,
             backgroundColor: Colors.transparent,
-            appBar: isWindowMode && isFullScreen && !isPortrait
+            appBar: fullscreenPageLayout(isFullScreen).removeAppBar
                 ? null
                 : _buildAppBar(isFullScreen),
             body: isPortrait
@@ -440,7 +443,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget _buildPH(bool isFullScreen) {
     final height = maxWidth / Style.aspectRatio16x9;
     final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - fullscreenPageLayout(isFullScreen).canvasTopInset
         : height;
     final bottomHeight = maxHeight - padding.top - height - kToolbarHeight;
     return Column(
@@ -469,7 +472,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
   Widget _buildPP(bool isFullScreen) {
     final bottomHeight = 70 + padding.bottom;
     final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - fullscreenPageLayout(isFullScreen).canvasTopInset
         : maxHeight - bottomHeight;
     return Stack(
       clipBehavior: Clip.none,
@@ -706,7 +709,7 @@ class _LiveRoomPageState extends State<LiveRoomPage>
     final videoHeight = maxHeight - padding.top - kToolbarHeight;
     final width = isFullScreen ? maxWidth : videoWidth;
     final height = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        ? maxHeight - fullscreenPageLayout(isFullScreen).canvasTopInset
         : videoHeight;
     return Padding(
       padding: isFullScreen
