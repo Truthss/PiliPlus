@@ -6,7 +6,7 @@ import 'package:PiliPlus/models/model_hot_video_item.dart';
 import 'package:PiliPlus/pages/rank/zone/controller.dart';
 import 'package:PiliPlus/pages/rank/zone/widget/pgc_rank_item.dart';
 import 'package:PiliPlus/utils/grid.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RefreshIndicatorState;
 import 'package:get/get.dart';
 
 class ZonePage extends StatefulWidget {
@@ -22,6 +22,7 @@ class ZonePage extends StatefulWidget {
 class _ZonePageState extends State<ZonePage>
     with AutomaticKeepAliveClientMixin, GridMixin {
   late final ZoneController controller;
+  late final GlobalKey<RefreshIndicatorState> refreshIndicatorKey;
 
   @override
   void initState() {
@@ -29,7 +30,14 @@ class _ZonePageState extends State<ZonePage>
       ZoneController(rid: widget.rid, seasonType: widget.seasonType),
       tag: '${widget.rid}${widget.seasonType}',
     );
+    refreshIndicatorKey = controller.registerRefreshIndicatorKey();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.unregisterRefreshIndicatorKey(refreshIndicatorKey);
+    super.dispose();
   }
 
   @override
@@ -39,6 +47,7 @@ class _ZonePageState extends State<ZonePage>
   Widget build(BuildContext context) {
     super.build(context);
     return refreshIndicator(
+      key: refreshIndicatorKey,
       onRefresh: controller.onRefresh,
       child: CustomScrollView(
         controller: controller.scrollController,

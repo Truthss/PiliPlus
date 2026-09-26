@@ -21,7 +21,7 @@ import 'package:PiliPlus/pages/pgc_index/view.dart';
 import 'package:PiliPlus/pages/pgc_index/widgets/pgc_card_v_pgc_index.dart';
 import 'package:PiliPlus/utils/extension/iterable_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RefreshIndicatorState;
 import 'package:get/get.dart';
 
 class PgcPage extends StatefulWidget {
@@ -38,6 +38,7 @@ class PgcPage extends StatefulWidget {
 
 class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
   late final PgcController controller;
+  late final GlobalKey<RefreshIndicatorState> refreshIndicatorKey;
 
   @override
   void initState() {
@@ -45,7 +46,14 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
       PgcController(tabType: widget.tabType),
       tag: widget.tabType.name,
     );
+    refreshIndicatorKey = controller.registerRefreshIndicatorKey();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.unregisterRefreshIndicatorKey(refreshIndicatorKey);
+    super.dispose();
   }
 
   @override
@@ -56,6 +64,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
     super.build(context);
     final ThemeData theme = Theme.of(context);
     return refreshIndicator(
+      key: refreshIndicatorKey,
       onRefresh: controller.onRefresh,
       child: CustomScrollView(
         controller: controller.scrollController,

@@ -33,9 +33,16 @@ class LivePage extends StatefulWidget {
 class _LivePageState extends State<LivePage>
     with AutomaticKeepAliveClientMixin {
   final LiveController controller = Get.put(LiveController());
+  late final refreshIndicatorKey = controller.registerRefreshIndicatorKey();
 
   @override
   bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    controller.unregisterRefreshIndicatorKey(refreshIndicatorKey);
+    super.dispose();
+  }
 
   late TextScaler textScaler;
 
@@ -54,6 +61,7 @@ class _LivePageState extends State<LivePage>
       margin: const EdgeInsets.symmetric(horizontal: Style.safeSpace),
       decoration: const BoxDecoration(borderRadius: Style.mdRadius),
       child: refreshIndicator(
+        key: refreshIndicatorKey,
         onRefresh: controller.onRefresh,
         child: CustomScrollView(
           controller: controller.scrollController,

@@ -24,9 +24,16 @@ class HotPage extends StatefulWidget {
 class _HotPageState extends State<HotPage>
     with AutomaticKeepAliveClientMixin, GridMixin {
   final HotController controller = Get.put(HotController());
+  late final refreshIndicatorKey = controller.registerRefreshIndicatorKey();
 
   @override
   bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    controller.unregisterRefreshIndicatorKey(refreshIndicatorKey);
+    super.dispose();
+  }
 
   Widget _buildEntranceItem({
     required String iconUrl,
@@ -59,6 +66,7 @@ class _HotPageState extends State<HotPage>
   Widget build(BuildContext context) {
     super.build(context);
     return refreshIndicator(
+      key: refreshIndicatorKey,
       onRefresh: controller.onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),

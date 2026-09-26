@@ -11,7 +11,7 @@ import 'package:PiliPlus/pages/dynamics_tab/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/waterfall.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RefreshIndicatorState;
 import 'package:get/get.dart';
 import 'package:waterfall_flow/waterfall_flow.dart'
     hide SliverWaterfallFlowDelegateWithMaxCrossAxisExtent;
@@ -29,6 +29,7 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
     with AutomaticKeepAliveClientMixin, DynMixin {
   final dynamicsController = Get.putOrFind(DynamicsController.new);
   late final DynamicsTabController controller;
+  late final GlobalKey<RefreshIndicatorState> refreshIndicatorKey;
 
   @override
   bool get wantKeepAlive => true;
@@ -39,7 +40,14 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
       () => DynamicsTabController(dynamicsType: widget.dynamicsType),
       tag: widget.dynamicsType.name,
     );
+    refreshIndicatorKey = controller.registerRefreshIndicatorKey();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.unregisterRefreshIndicatorKey(refreshIndicatorKey);
+    super.dispose();
   }
 
   Future<void> onRefresh() {
@@ -51,6 +59,7 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
   Widget build(BuildContext context) {
     super.build(context);
     return refreshIndicator(
+      key: refreshIndicatorKey,
       onRefresh: onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),

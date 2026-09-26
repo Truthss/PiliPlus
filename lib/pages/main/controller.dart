@@ -9,6 +9,7 @@ import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
+import 'package:PiliPlus/pages/main/navigation_reselect_policy.dart';
 import 'package:PiliPlus/pages/mine/view.dart';
 import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -19,7 +20,6 @@ import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/update.dart';
 import 'package:collection/collection.dart';
-import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -303,24 +303,29 @@ class MainController extends GetxController
       }
     } else {
       int now = DateTime.now().millisecondsSinceEpoch;
-      if (now - _lastSelectTime < 500) {
-        EasyThrottle.throttle(
-          'topOrRefresh',
-          const Duration(milliseconds: 500),
-          () {
-            if (currentNav == NavigationBarType.home) {
-              homeController.onRefresh();
-            } else if (currentNav == NavigationBarType.dynamics) {
-              dynamicController.onRefresh();
-            }
-          },
-        );
-      } else {
-        if (currentNav == NavigationBarType.home) {
-          homeController.toTopOrRefresh();
-        } else if (currentNav == NavigationBarType.dynamics) {
-          dynamicController.toTopOrRefresh();
-        }
+      final action = NavigationReselectPolicy.decide(
+        selectedItem: navigationBars[selectedIndex.value],
+        tappedItem: currentNav,
+        isRefreshable:
+            currentNav == NavigationBarType.home ||
+            currentNav == NavigationBarType.dynamics,
+        elapsed: Duration(milliseconds: now - _lastSelectTime),
+      );
+      switch (action) {
+        case .none:
+          break;
+        case .toTopOrRefresh:
+          if (currentNav == NavigationBarType.home) {
+            homeController.toTopOrRefresh();
+          } else if (currentNav == NavigationBarType.dynamics) {
+            dynamicController.toTopOrRefresh();
+          }
+        case .visualRefresh:
+          if (currentNav == NavigationBarType.home) {
+            homeController.visualRefresh(scrollToTop: true);
+          } else if (currentNav == NavigationBarType.dynamics) {
+            dynamicController.visualRefresh(scrollToTop: true);
+          }
       }
       _lastSelectTime = now;
     }

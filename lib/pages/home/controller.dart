@@ -5,6 +5,7 @@ import 'package:PiliPlus/http/api.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/pages/common/common_controller.dart';
+import 'package:PiliPlus/pages/common/visual_refresh_controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -16,7 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class HomeController extends GetxController
-    with GetSingleTickerProviderStateMixin, ScrollOrRefreshMixin {
+    with GetSingleTickerProviderStateMixin, ScrollOrRefreshMixin
+    implements VisualRefreshController {
   late List<HomeTabType> tabs;
   late TabController tabController;
 
@@ -62,6 +64,17 @@ class HomeController extends GetxController
     return controller.onRefresh().catchError((e) {
       if (kDebugMode) debugPrint(e.toString());
     });
+  }
+
+  @override
+  Future<void> visualRefresh({bool scrollToTop = false}) {
+    final currentController = controller;
+    if (currentController is VisualRefreshController) {
+      return (currentController as VisualRefreshController).visualRefresh(
+        scrollToTop: scrollToTop,
+      );
+    }
+    return currentController.onRefresh();
   }
 
   void setTabConfig() {

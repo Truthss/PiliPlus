@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/common/visual_refresh_controller.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:flutter/widgets.dart' show ScrollController;
@@ -19,7 +20,9 @@ mixin ScrollOrRefreshMixin {
         EasyThrottle.throttle(
           'topOrRefresh',
           const Duration(milliseconds: 500),
-          onRefresh,
+          this is VisualRefreshController
+              ? (this as VisualRefreshController).visualRefresh
+              : onRefresh,
         );
       } else {
         animateToTop();
@@ -29,7 +32,7 @@ mixin ScrollOrRefreshMixin {
 }
 
 abstract class CommonController<R, T> extends GetxController
-    with ScrollOrRefreshMixin {
+    with ScrollOrRefreshMixin, VisualRefreshControllerMixin {
   @override
   final ScrollController scrollController = ScrollController();
 
