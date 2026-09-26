@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/pages/common/common_controller.dart';
 import 'package:PiliPlus/pages/common/visual_refresh_controller.dart';
-import 'package:flutter/material.dart' hide RefreshIndicatorState;
+import 'package:PiliPlus/utils/storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:material_ui/material_ui.dart'
+    hide RefreshIndicator, RefreshIndicatorState;
 
 class _TestController with VisualRefreshControllerMixin {
   _TestController(this.refreshCompleter) {
@@ -72,8 +76,18 @@ Widget _buildTestApp(
 }
 
 void main() {
-  setUpAll(() {
+  late Directory tempDir;
+
+  setUpAll(() async {
+    tempDir = await Directory.systemTemp.createTemp('piliplus-refresh-test-');
+    Hive.init(tempDir.path);
+    GStorage.setting = await Hive.openBox('setting');
     displacement = 40;
+  });
+
+  tearDownAll(() async {
+    await Hive.close();
+    await tempDir.delete(recursive: true);
   });
 
   testWidgets('visualRefresh displays one indicator until refresh completes', (
