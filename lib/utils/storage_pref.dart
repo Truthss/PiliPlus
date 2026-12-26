@@ -9,6 +9,7 @@ import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/follow_order_type.dart';
+import 'package:PiliPlus/models/common/glass_navigation_quality.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -1027,6 +1028,17 @@ abstract final class Pref {
 
   static bool get floatingNavBar =>
       _setting.get(SettingBoxKey.floatingNavBar, defaultValue: false);
+
+  static GlassNavigationQuality get glassNavigationQuality {
+    final index = _setting.get(
+      SettingBoxKey.glassNavigationQuality,
+      defaultValue: GlassNavigationQuality.standard.index,
+    );
+    return index is int
+        ? GlassNavigationQuality.values.elementAtOrNull(index) ??
+            GlassNavigationQuality.standard
+        : GlassNavigationQuality.standard;
+  }
 
   static bool get removeSafeArea =>
       _setting.get(SettingBoxKey.removeSafeArea, defaultValue: false);

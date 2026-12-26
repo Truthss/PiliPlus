@@ -121,6 +121,10 @@ dependencies:
   jni: ^1.0.0
   json_annotation: ^4.11.0
   live_photo_maker: ^0.0.6
+  liquid_glass_widgets:
+    git:
+      url: https://github.com/sdegenaar/liquid_glass_widgets.git
+      ref: ab865a82f352d5b6b725112abd63773403167d0f
   logger: ^2.5.0
   material_color_utilities: ^0.13.0
   material_design_icons_flutter:

@@ -6,6 +6,7 @@ import 'package:PiliPlus/grpc/dyn.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:PiliPlus/models/common/glass_navigation_quality.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -23,6 +24,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/update.dart';
 import 'package:collection/collection.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MainController extends GetxController
@@ -59,6 +61,15 @@ class MainController extends GetxController
 
   final enableMYBar = Pref.enableMYBar;
   final floatingNavBar = Pref.floatingNavBar;
+  late final glassNavigationQuality = Pref.glassNavigationQuality;
+  GlassQuality get glassQuality => toGlassQuality(glassNavigationQuality);
+
+  static GlassQuality toGlassQuality(GlassNavigationQuality quality) =>
+      switch (quality) {
+        GlassNavigationQuality.standard => GlassQuality.standard,
+        GlassNavigationQuality.premium => GlassQuality.premium,
+        GlassNavigationQuality.minimal => GlassQuality.minimal,
+      };
   final useSideBar = Pref.useSideBar;
   final mainTabBarView = Pref.mainTabBarView;
   late final optTabletNav = Pref.optTabletNav;

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/floating_navigation_bar.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/main_layout.dart';
@@ -23,6 +22,7 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:win32/win32.dart' as kernel32;
@@ -324,18 +324,31 @@ class _MainAppState extends PopScopeState<MainApp>
     if (_mainController.navigationBars.length > 1) {
       if (_mainController.floatingNavBar) {
         bottomNav = Obx(
-          () => FloatingNavigationBar(
-            onDestinationSelected: _mainController.setIndex,
-            selectedIndex: _mainController.selectedIndex.value,
-            destinations: _mainController.navigationBars
-                .map(
-                  (e) => FloatingNavigationDestination(
-                    label: e.label,
-                    icon: _buildIcon(type: e),
-                    selectedIcon: _buildIcon(type: e, selected: true),
-                  ),
-                )
-                .toList(),
+          () => SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: GlassTabBar.bottom(
+              tabs: _mainController.navigationBars
+                  .map(
+                    (e) => GlassTab(
+                      label: e.label,
+                      semanticLabel: e.label,
+                      icon: _buildIcon(type: e),
+                      activeIcon: _buildIcon(type: e, selected: true),
+                    ),
+                  )
+                  .toList(),
+              selectedIndex: _mainController.selectedIndex.value,
+              onTabSelected: _mainController.setIndex,
+              horizontalPadding: 16,
+              verticalPadding: 8,
+              barHeight: 64,
+              barBorderRadius: 32,
+              quality: _mainController.glassQuality,
+              backgroundQuality: _mainController.glassQuality,
+              maskingQuality: MaskingQuality.high,
+            ),
           ),
         );
       } else if (_mainController.enableMYBar) {

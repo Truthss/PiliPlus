@@ -12,6 +12,7 @@ import 'package:PiliPlus/common/widgets/stateful_builder.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
+import 'package:PiliPlus/models/common/glass_navigation_quality.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -123,6 +124,18 @@ List<SettingsModel> get styleSettings => [
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
     needReboot: true,
+  ),
+  PopupModel(
+    title: '液体玻璃底栏质量',
+    leading: const Icon(Icons.blur_on_outlined),
+    value: () => Pref.glassNavigationQuality,
+    items: GlassNavigationQuality.values,
+    onSelected: (value, setState) {
+      GStorage.setting
+          .put(SettingBoxKey.glassNavigationQuality, value.index)
+          .whenComplete(setState);
+      SmartDialog.showToast('重启生效');
+    },
   ),
   NormalModel(
     leading: const Icon(Icons.calendar_view_week_outlined),
