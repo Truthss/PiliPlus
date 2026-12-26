@@ -1,18 +1,39 @@
 import 'dart:async';
 
+import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/pages/common/visual_refresh_controller.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:easy_debounce/easy_throttle.dart';
-import 'package:flutter/widgets.dart' show ScrollController;
+import 'package:flutter/widgets.dart' show ScrollController, GlobalKey;
 import 'package:get/get.dart';
+
+mixin RefreshImplMixin on ScrollOrRefreshMixin {
+  @override
+  final GlobalKey<RefreshIndicatorState> refreshKey = .new();
+
+  @override
+  Future<void> showRefresh() {
+    if (refreshKey.currentState case final state?) {
+      return state.show();
+    }
+    if (this is VisualRefreshController) {
+      return (this as VisualRefreshController).visualRefresh();
+    }
+    return onRefresh();
+  }
+}
 
 mixin ScrollOrRefreshMixin {
   ScrollController get scrollController;
 
+  GlobalKey<RefreshIndicatorState>? get refreshKey => null;
+
   void animateToTop() => scrollController.animToTop();
 
   Future<void> onRefresh();
+
+  Future<void> showRefresh() => onRefresh();
 
   void toTopOrRefresh() {
     if (scrollController.hasClients) {

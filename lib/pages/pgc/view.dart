@@ -266,7 +266,7 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
                         builder: (context) {
                           return Column(
                             children: [
-                              ViewSafeArea(
+                              ViewSafeArea.horizontal(
                                 child: TabBar(
                                   tabs: titles
                                       .map((title) => Tab(text: title))

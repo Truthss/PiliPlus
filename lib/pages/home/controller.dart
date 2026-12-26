@@ -12,7 +12,6 @@ import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/wbi_sign.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,11 +59,10 @@ class HomeController extends GetxController
   }
 
   @override
-  Future<void> onRefresh() {
-    return controller.onRefresh().catchError((e) {
-      if (kDebugMode) debugPrint(e.toString());
-    });
-  }
+  Future<void> onRefresh() => controller.onRefresh();
+
+  @override
+  Future<void> showRefresh() => controller.showRefresh();
 
   @override
   Future<void> visualRefresh({bool scrollToTop = false}) {

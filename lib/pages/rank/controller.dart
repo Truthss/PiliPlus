@@ -37,6 +37,10 @@ class RankController extends GetxController
   Future<void> onRefresh() => controller.onRefresh();
 
   @override
+  @override
   Future<void> visualRefresh({bool scrollToTop = false}) =>
       controller.visualRefresh(scrollToTop: scrollToTop);
+
+  @override
+  Future<void> showRefresh() => controller.showRefresh();
 }
